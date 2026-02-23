@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mesonet-app
+    container_name: mesonet-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    networks:
+      - mesonet
+
+  web:
+    image: nginx:alpine
+    container_name: mesonet-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - mesonet
+
+  db:
+    image: mysql:8.0
+    container_name: mesonet-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mesonet
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: password
+      MYSQL_USER: user
+    ports:
+      - "3306:3306"
+    networks:
+      - mesonet
+
+networks:
+  mesonet:
+    driver: bridge
